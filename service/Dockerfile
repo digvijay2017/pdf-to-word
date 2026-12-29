@@ -11,6 +11,8 @@ COPY src src
 RUN uv sync --locked --no-dev --no-editable
 
 FROM python:3.12-slim-trixie
+# Most PDFs do not carry the common fonts. Without them here, the words in a graph become empty boxes.
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-liberation fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app/.venv /app/.venv
 COPY --from=build /app/models /app/models
 USER 10001:10001

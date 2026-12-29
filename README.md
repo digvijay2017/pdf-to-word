@@ -48,6 +48,8 @@ pictures. This project makes files from them, and puts right what a model that l
 | A column or row without any words is dropped | It comes back where lines were drawn for it |
 | A merged cell becomes one filled and one empty cell | Without a line between them they are one cell |
 | A table over three pages becomes three tables | It is one table, and its head comes once |
+| A large table of small numbers without lines gets joined rows and columns, and takes most of a minute | Where a PDF has text of its own, rows and columns come from where every word stands; the table model is not asked |
+| A table with fifteen columns does not fit in Word | It gets smaller text, or a page on its side |
 | The second numbered list in Word starts at 4 | Every list counts from 1 |
 | `=1+1` in a PDF becomes a formula in Excel | It stays text; `1,120` becomes a number, and `007` does not |
 
@@ -79,6 +81,7 @@ compare every cell with what the samples were made from.
 | Graphs | Two drawn graphs become pictures | all right |
 | Form | Five fields with their empty boxes | all right |
 | Scan, turned and noisy | Heading and table | all right; one space was missing in the text |
+| Real statistics bulletin, 43 pages, 22 tables with up to 16 columns | Whether every row of numbers in the PDF is a row in Word | about 1,060 of 1,108 lines the same; most others are names of columns, or text with numbers in it |
 
 In Docker, a page takes about 2 to 8 seconds: a form 2, a scan 7, and the report with its large table 22 to 25 for three pages.
 The program uses 1.2 to 1.5 GB of memory.
@@ -238,6 +241,7 @@ The samples are made by `uv run python -m scripts.make_samples`, and the picture
 | --- | --- |
 | `service/src/editable_pdf/reading.py` | From Docling to a list of parts |
 | `service/src/editable_pdf/tables.py` | Lines, forms, merged cells and tables over pages |
+| `service/src/editable_pdf/text_tables.py`, `table_model.py` | Tables of numbers from where the words stand |
 | `service/src/editable_pdf/writers/` | One file for each format |
 | `service/src/editable_pdf/jobs.py`, `worker.py` | The waiting line and the second program |
 | `web/src/features/` | The three steps of the website |

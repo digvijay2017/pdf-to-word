@@ -1,12 +1,14 @@
 import io
 import zipfile
+from typing import Any
 
 import docx
 import pytest
+from docx.shared import Pt
 from openpyxl import load_workbook
 from PIL import Image
 
-from editable_pdf.blocks import Cell, Document, Heading, Paragraph, Picture, Point, Table
+from editable_pdf.blocks import Block, Cell, Document, Heading, Paragraph, Picture, Point, Table
 from editable_pdf.errors import Refused
 from editable_pdf.writers import Choice, Format, write
 from editable_pdf.writers.sheets import number_or_text
@@ -53,6 +55,47 @@ def test_word_counts_every_list_from_one() -> None:
     word = docx.Document(io.BytesIO(body("docx")))
     numbers = [p._p.pPr.numPr.numId.val for p in word.paragraphs if p.style and p.style.name == "List Number"]
     assert numbers[0] == numbers[1] != numbers[2]
+
+
+def numbers(columns: int, text: str = "138.4") -> Table:
+    cells = [Cell(row, column, text) for row in range(4) for column in range(columns)]
+    return Table(4, columns, cells, 1)
+
+
+def word_of(*blocks: Block) -> Any:
+    return docx.Document(io.BytesIO(write(Document(1, list(blocks)), "docx", Choice()).body))
+
+
+def test_word_makes_the_text_of_a_wide_table_smaller() -> None:
+    word = word_of(numbers(3), numbers(14))
+    sizes = [table.cell(0, 0).paragraphs[0].runs[0].font.size for table in word.tables]
+    assert sizes[0] is None and sizes[1] and sizes[1].pt < 11
+    assert len(word.sections) == 1
+
+
+def test_word_turns_the_page_for_a_very_wide_table() -> None:
+    word = word_of(
+        Paragraph("before " * 30, 1), Heading("Prices", 2, 1), numbers(16, "household"), Paragraph("after " * 30, 1)
+    )
+    assert [s.page_width > s.page_height for s in word.sections] == [False, True, False]
+    second = word.tables[0]._tbl.getprevious()
+    assert "Prices" in "".join(second.itertext())
+    alone = word_of(numbers(16, "household"))
+    assert [s.page_width > s.page_height for s in alone.sections] == [True]
+
+
+def test_word_turns_the_page_back_without_an_empty_line_between() -> None:
+    word = word_of(numbers(16, "household"), Paragraph("after " * 30, 1))
+    end = word.tables[0]._tbl.getnext()
+    properties = [each.tag.split("}")[1] for each in end.pPr]
+    assert properties[-2:] == ["rPr", "sectPr"]
+
+
+def test_word_gives_every_column_room_for_its_longest_word() -> None:
+    cells = [Cell(0, 0, "a long text that takes all the room there is"), *(Cell(0, n, "109.6059") for n in range(1, 9))]
+    (table,) = word_of(Table(1, 9, cells, 1)).tables
+    size = table.cell(0, 1).paragraphs[0].runs[0].font.size or Pt(11)
+    assert all(table.cell(0, n).width > size * 8 * 0.5 for n in range(1, 9))
 
 
 def test_word_choices() -> None:

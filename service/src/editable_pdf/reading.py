@@ -24,6 +24,7 @@ from docling_core.types.doc import (
 
 from .blocks import Block, Cell, Document, Heading, Paragraph, Picture, Point, Table
 from .errors import Refused
+from .table_model import words_first
 from .tables import Box, Grey, PlacedCell, find_grids, join_over_pages, table_from_grid, with_lines
 
 #: 144 dots an inch: enough to see thin lines, and pictures look good in print.
@@ -52,6 +53,8 @@ def make_converter(threads: int) -> DocumentConverter:
         allowed_formats=[InputFormat.PDF], format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=options)}
     )
     converter.initialize_pipeline(InputFormat.PDF)
+    for pipeline in converter.initialized_pipelines.values():
+        words_first(getattr(pipeline, "table_model"))  # noqa: B009
     return converter
 
 
@@ -71,7 +74,7 @@ def read_pdf(converter: DocumentConverter, pdf: bytes, on_page: Callable[[int], 
         if page.image and page.image.pil_image
     }
     placed = [made for item, _ in read.iterate_items() if (made := _placed(item, read, greys))]
-    placed = _with_grids(placed, greys)
+    placed = _titles_first(_with_grids(placed, greys))
     return Document(len(read.pages), join_over_pages([each.block for each in placed]))
 
 
@@ -137,6 +140,25 @@ def _table(item: TableItem, box: Box, page: int, grey: Grey, size: Any) -> Table
     rows, columns, cells = with_lines(data.num_rows, data.num_cols, placed, part)
     wide = size.width * SCALE
     return Table(rows, columns, cells, page, (box[0] / wide, box[2] / wide))
+
+
+def _titles_first(placed: list[_Placed]) -> list[_Placed]:
+    """Docling gives the title of a table after the table, also when it stands above it."""
+    made: list[_Placed] = []
+    for each in placed:
+        at = len(made)
+        while (
+            isinstance(each.block, Paragraph)
+            and at > 0
+            and isinstance((before := made[at - 1]).block, Table | Paragraph)
+            and before.page == each.page
+            and each.box[3] <= before.box[1] + AROUND
+            and min(each.box[2], before.box[2]) > max(each.box[0], before.box[0])
+        ):
+            at -= 1
+        # Only past a table: the order of texts is for Docling to say.
+        made.insert(at if any(isinstance(p.block, Table) for p in made[at:]) else len(made), each)
+    return made
 
 
 def _with_grids(placed: list[_Placed], greys: dict[int, Grey]) -> list[_Placed]:
