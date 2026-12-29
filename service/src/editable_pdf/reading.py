@@ -80,6 +80,11 @@ def clean(text: str) -> str:
     return re.sub(r"[\x00-\x08\x0b-\x1f\x7f\ufffe\uffff\ud800-\udfff]", "", text).strip()
 
 
+def is_sentence(text: str) -> bool:
+    """The model sometimes takes a line of text for a heading. Headings are short or have no full stop."""
+    return text.endswith((".", "!")) and len(text.split()) >= 6
+
+
 def _placed(item: Any, read: Any, greys: dict[int, Grey]) -> _Placed | None:
     if not item.prov or item.prov[0].page_no not in greys:
         return None
@@ -98,7 +103,7 @@ def _placed(item: Any, read: Any, greys: dict[int, Grey]) -> _Placed | None:
     elif isinstance(item, TextItem) and (text := clean(item.text)):
         if isinstance(item, TitleItem):
             block = Heading(text, 1, page)
-        elif isinstance(item, SectionHeaderItem):
+        elif isinstance(item, SectionHeaderItem) and not is_sentence(text):
             block = Heading(text, item.level, page)
         elif isinstance(item, ListItem):
             block = Point(text, bool(item.enumerated), page)

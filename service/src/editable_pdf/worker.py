@@ -11,7 +11,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from multiprocessing.connection import Connection
-from typing import Any, cast
+from typing import Any
 
 from .blocks import Document
 from .errors import Refused
@@ -72,8 +72,8 @@ class Reader:
         self.stop()
         # A fresh program on every system; a copy of this one would share its threads and locks.
         context = multiprocessing.get_context("spawn")
-        ours, theirs = context.Pipe()
-        self._line = cast(Connection, ours)  # Windows has its own class for it
+        both: tuple[Any, Any] = context.Pipe()  # Windows has its own class for them
+        self._line, theirs = both
         self._process = context.Process(target=self._target, args=(theirs, self._threads), daemon=True)
         self._process.start()
         theirs.close()
