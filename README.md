@@ -23,10 +23,13 @@ paid service.
 You need [Docker](https://docs.docker.com/engine/install/) with Compose, about 4 GB of free memory and 5 GB of disk space.
 
 ```bash
+git clone https://github.com/digvijay2017/pdf-to-word.git
+cd pdf-to-word
 docker compose up --build
 ```
 
 Open <http://localhost:8091>. The first start takes some minutes, because Docker downloads the libraries and the models.
+To change the code, see [Set it up for development](#set-it-up-for-development).
 
 | To | Command |
 | --- | --- |
@@ -145,32 +148,91 @@ One document is read at a time and ten can wait. A finished one is deleted 15 mi
 | `THREADS` | Processors for reading. More than 4 made scans slower | half of them, at most 4 |
 | `EDITABLE_TOKEN`, `EDITABLE_PORT` | Private mode | needed; 8101 |
 
-## Work on it
+## Set it up for development
 
-You need [uv](https://docs.astral.sh/uv/), Node.js 24 and pnpm. In two windows:
+With Docker, as above, you need nothing else. To change the code, run the two parts yourself: the service (Python) and the
+website (Next.js).
+
+**1. Install the tools**
+
+| Tool | Version | How |
+| --- | --- | --- |
+| [Git](https://git-scm.com/downloads) | any | |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | a recent one | It installs Python 3.12 by itself |
+| [Node.js](https://nodejs.org/en/download) | 24 | |
+| [pnpm](https://pnpm.io/installation) | 10 | `npm install -g pnpm@10` |
+| [Google Chrome](https://www.google.com/chrome/) | any | Only for the browser tests |
+
+**2. Get the code and the libraries**
 
 ```bash
-cd service
+git clone https://github.com/digvijay2017/pdf-to-word.git
+cd pdf-to-word/service
 uv sync
-EDITABLE_MODE=public EDITABLE_WEB_ORIGIN=http://localhost:3200 uv run uvicorn --factory editable_pdf.main:app --port 8200
+uv run python -m scripts.get_models
+cd ../web
+pnpm install
 ```
+
+`get_models` downloads about 380 MB, once, to the Hugging Face folder of your user (`~/.cache/huggingface`). Set `HF_HOME`
+to keep the models somewhere else.
+
+**3. Start the service**, in the folder `service`
+
+Mac and Linux:
 
 ```bash
-cd web
-pnpm install
-pnpm dev   # http://localhost:3200
+export EDITABLE_MODE=public EDITABLE_WEB_ORIGIN=http://localhost:3200
+uv run uvicorn --factory editable_pdf.main:app --port 8200
 ```
 
-| Check | Command |
-| --- | --- |
-| Service, quick | `uv run pytest -m "not models"` |
-| Service with the real models, about a minute | `uv run pytest` |
-| Style and types | `uv run ruff check`, `uv run mypy`; `pnpm lint`, `pnpm typecheck` |
-| Website | `pnpm test` |
-| Everything together in a browser | `pnpm build:e2e`, then `pnpm e2e` |
-| Licences of all packages | `uv run python -m scripts.check_licences` |
+Windows PowerShell:
 
-The samples are made by `uv run python -m scripts.make_samples`, and the pictures above by `PICTURES=1 pnpm e2e`.
+```powershell
+$env:EDITABLE_MODE = "public"
+$env:EDITABLE_WEB_ORIGIN = "http://localhost:3200"
+uv run uvicorn --factory editable_pdf.main:app --port 8200
+```
+
+It is ready when <http://127.0.0.1:8200/health> says `"ready":true`. Loading the models takes up to a minute. After a change
+in the Python code, stop it with Ctrl+C and start it again.
+
+**4. Start the website**, in a second window, in the folder `web`
+
+```bash
+pnpm dev
+```
+
+Open <http://localhost:3200> and choose one of the samples. Changes in the website show at once. It looks for the service at
+the address in [`web/.env.development`](web/.env.development).
+
+### If something does not work
+
+| What you see | What to do |
+| --- | --- |
+| `EDITABLE_TOKEN is needed in private mode` | `EDITABLE_MODE=public` is not set in this window |
+| The website opens, but cannot reach the service | Look at `/health` first. Then open the website as `localhost:3200`, not `127.0.0.1:3200`: the service only answers the address in `EDITABLE_WEB_ORIGIN` |
+| "You have reached the limit for this hour" | Public mode takes 20 documents an hour. Start the service again to count from 0 |
+| A port is in use | Service: another `--port`, and the same in `web/.env.development`. Website: `pnpm exec next dev --port 3300`, and the same in `EDITABLE_WEB_ORIGIN`. Docker: `HTTP_PORT` and `HTTPS_PORT` |
+| The service stops while reading, or is very slow | It needs about 1.5 GB of free memory |
+| Git shows `web/next-env.d.ts` as changed | `pnpm dev` writes it. Leave it out of your commit |
+
+### Before you send a change
+
+| Check | In `service` | In `web` |
+| --- | --- | --- |
+| Style | `uv run ruff check` and `uv run ruff format --check` | `pnpm lint` |
+| Types | `uv run mypy` | `pnpm typecheck` |
+| Tests, quick | `uv run pytest -m "not models"` | `pnpm test` |
+| All tests, with the real models (one to three minutes) | `uv run pytest` | |
+| Everything together in a browser | | `pnpm build:e2e`, then `pnpm e2e` |
+| Licences, after adding a package | `uv run python -m scripts.check_licences` | |
+
+GitHub runs the same checks for every pull request, and starts the Docker version too.
+
+The samples are made by `uv run python -m scripts.make_samples`, and the pictures above by `pnpm e2e` with `PICTURES=1` set.
+
+### Where to find things
 
 | Where | What |
 | --- | --- |
