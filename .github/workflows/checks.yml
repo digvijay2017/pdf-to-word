@@ -1,0 +1,54 @@
+name: Checks
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+env:
+  HF_HOME: ${{ github.workspace }}/service/models
+
+jobs:
+  service:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: service } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/cache@v5
+        with: { path: service/models, key: "models-${{ hashFiles('service/uv.lock') }}" }
+      - run: uv sync --locked
+      - run: uv run ruff format --check
+      - run: uv run ruff check
+      - run: uv run mypy
+      - run: uv run pytest
+
+  website:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/cache@v5
+        with: { path: service/models, key: "models-${{ hashFiles('service/uv.lock') }}" }
+      - uses: pnpm/action-setup@v6
+        with: { package_json_file: web/package.json }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: uv sync --locked
+        working-directory: service
+      - run: uv run python -m scripts.check_licences
+        working-directory: service
+      - run: pnpm build:e2e
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach
+      - run: curl --fail --retry 10 --retry-all-errors --retry-delay 2 http://127.0.0.1:8091/health
+      - run: node web/e2e/smoke.mjs http://127.0.0.1:8091

@@ -1,0 +1,204 @@
+Packages used to build, test and run Editable, and their licences.
+
+Python
+  Faker: MIT License
+  Jinja2: BSD License
+  MarkupSafe: BSD-3-Clause
+  PyYAML: MIT; MIT License
+  Pygments: BSD-2-Clause
+  accelerate: Apache; Apache Software License
+  annotated-doc: MIT
+  annotated-types: MIT
+  anyio: MIT
+  ast_serialize: MIT
+  attrs: MIT
+  beautifulsoup4: MIT License
+  certifi: MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)
+  charset-normalizer: MIT
+  click: BSD-3-Clause
+  colorama: BSD License
+  colorlog: MIT License
+  defusedxml: PSFL; Python Software Foundation License
+  dill: BSD License; BSD-3-Clause
+  doclang: Apache-2.0
+  docling: MIT
+  docling-core: MIT
+  docling-ibm-models: MIT
+  docling-parse: MIT
+  docling-slim: MIT
+  et_xmlfile: MIT; MIT License
+  fastapi: MIT
+  filelock: MIT
+  filetype: MIT; MIT License
+  flatbuffers: Apache 2.0
+  fsspec: BSD-3-Clause
+  h11: MIT; MIT License
+  hf-xet: Apache-2.0
+  httpcore: BSD-3-Clause
+  httpcore2: BSD-3-Clause
+  httpx: BSD-3-Clause
+  httpx2: BSD-3-Clause AND MIT
+  huggingface_hub: Apache Software License; Apache-2.0
+  idna: BSD-3-Clause
+  iniconfig: MIT
+  jsonref: MIT
+  jsonschema: MIT
+  jsonschema-specifications: MIT
+  kernels: Apache-2.0
+  langcodes: MIT License
+  latex2mathml: MIT
+  librt: MIT
+  lxml: BSD-3-Clause
+  mail-parser: Apache-2.0
+  markdown-it-py: MIT License
+  marko: MIT
+  mdurl: MIT License
+  mpire: MIT; MIT License
+  mpmath: BSD; BSD License
+  multiprocess: BSD License; BSD-3-Clause
+  mypy: MIT
+  mypy_extensions: MIT
+  networkx: BSD-3-Clause
+  numpy: BSD-3-Clause AND 0BSD AND MIT AND CC0-1.0
+  olefile: BSD; BSD License
+  omegaconf: BSD License
+  onnxruntime: MIT License
+  opencv-python-headless: Apache 2.0; Apache Software License
+  openpyxl: MIT; MIT License
+  opentelemetry-api: Apache-2.0
+  packaging: Apache-2.0 OR BSD-2-Clause
+  pandas: BSD-3-Clause
+  pathspec: Mozilla Public License 2.0 (MPL 2.0)
+  pillow: MIT-CMU
+  pluggy: MIT; MIT License
+  polyfactory: MIT; MIT License
+  protobuf: BSD-3-Clause
+  psutil: BSD-3-Clause
+  pyclipper: MIT; MIT License
+  pydantic: MIT
+  pydantic-settings: MIT
+  pydantic_core: MIT
+  pylatexenc: MIT; MIT License
+  pypdfium2: BSD-3-Clause, Apache-2.0, dependency licenses
+  pytest: MIT
+  python-dateutil: BSD-3-Clause
+  python-docx: MIT; MIT License
+  python-dotenv: BSD-3-Clause
+  python-multipart: Apache-2.0
+  python-oxmsg: MIT; MIT License
+  python-pptx: MIT; MIT License
+  pywin32: PSF; Python Software Foundation License
+  rapidocr: Apache-2.0
+  referencing: MIT
+  regex: Apache-2.0 AND CNRI-Python
+  reportlab: BSD License; BSD license (see license.txt for details), Copyright (c) 2000-2025, ReportLab Inc.
+  requests: Apache Software License; Apache-2.0
+  rich: MIT; MIT License
+  rpds-py: MIT
+  rtree: MIT
+  ruff: MIT
+  safetensors: Apache Software License
+  scipy: BSD License; Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.
+  semchunk: MIT; MIT License
+  setuptools: MIT
+  shapely: BSD-3-Clause
+  shellingham: ISC License; ISC License (ISCL)
+  six: MIT; MIT License
+  soupsieve: MIT
+  starlette: BSD-3-Clause
+  sympy: BSD; BSD License
+  tabulate: MIT
+  tokenizers: Apache Software License
+  tomlkit: MIT
+  torch: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib
+  torchvision: BSD
+  tqdm: MPL-2.0 AND MIT
+  transformers: Apache 2.0 License
+  tree-sitter: MIT License
+  tree-sitter-c: MIT; MIT License
+  tree-sitter-javascript: MIT
+  tree-sitter-python: MIT
+  tree-sitter-typescript: MIT; MIT License
+  truststore: MIT
+  typer: MIT
+  typing-inspection: MIT
+  typing_extensions: PSF-2.0
+  tzdata: Apache-2.0
+  urllib3: MIT
+  uvicorn: BSD-3-Clause
+  websockets: BSD-3-Clause
+  xlsxwriter: BSD-2-Clause
+
+Website
+  @alloc/quick-lru: MIT
+  @axe-core/playwright: MPL-2.0
+  @biomejs/biome: MIT OR Apache-2.0
+  @img/colour: MIT
+  @jridgewell/gen-mapping: MIT
+  @jridgewell/remapping: MIT
+  @jridgewell/resolve-uri: MIT
+  @jridgewell/sourcemap-codec: MIT
+  @jridgewell/trace-mapping: MIT
+  @next/env: MIT
+  @next/safe-image-optimization: MIT
+  @oxc-project/types: MIT
+  @playwright/test: Apache-2.0
+  @rolldown/pluginutils: MIT
+  @swc/helpers: Apache-2.0
+  @tailwindcss/node: MIT
+  @tailwindcss/oxide: MIT
+  @tailwindcss/oxide-wasm32-wasi: MIT
+  @tailwindcss/postcss: MIT
+  @types/chai: MIT
+  @types/deep-eql: MIT
+  @types/estree: MIT
+  @types/node: MIT
+  @types/react: MIT
+  @types/react-dom: MIT
+  @vitest/mocker: MIT
+  @vitest/spy: MIT
+  assertion-error: MIT
+  axe-core: MPL-2.0
+  baseline-browser-mapping: Apache-2.0
+  caniuse-lite: CC-BY-4.0
+  chai: MIT
+  client-only: MIT
+  csstype: MIT
+  detect-libc: Apache-2.0
+  enhanced-resolve: MIT
+  es-module-lexer: MIT
+  estree-walker: MIT
+  expect-type: Apache-2.0
+  fdir: MIT
+  graceful-fs: BlueOak-1.0.0
+  jiti: MIT
+  lightningcss: MPL-2.0
+  magic-string: MIT
+  nanoid: MIT
+  napi-windows-process-start-time: MIT
+  next: MIT
+  obug: MIT
+  picocolors: ISC
+  picomatch: MIT
+  playwright: Apache-2.0
+  playwright-core: Apache-2.0
+  postcss: MIT
+  react: MIT
+  react-dom: MIT
+  rolldown: MIT
+  scheduler: MIT
+  semver: ISC
+  sharp: Apache-2.0
+  source-map-js: BSD-3-Clause
+  std-env: MIT
+  styled-jsx: MIT
+  tailwindcss: MIT
+  tapable: MIT
+  tinybench: MIT
+  tinyexec: MIT
+  tinyglobby: MIT
+  typescript: Apache-2.0
+  undici-types: MIT
+  vite: MIT
+  vitest: MIT
+  why-is-node-running: MIT

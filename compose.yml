@@ -1,0 +1,36 @@
+# The website with the service behind it: docker compose up --build
+name: editable
+services:
+  service:
+    build: ./service
+    environment:
+      EDITABLE_MODE: public
+      EDITABLE_THREADS: ${THREADS:-0}
+      # Only Caddy can reach the service here, so the visitor's address it gives can be trusted.
+      FORWARDED_ALLOW_IPS: "*"
+    # No way to the internet: a document cannot leave, whatever is in it.
+    networks: [inside]
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${MEMORY:-4g}
+    restart: unless-stopped
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_SOURCE_URL: ${SOURCE_URL:-}
+    environment:
+      # A name such as editable.example.com turns HTTPS on by itself.
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports: ["${HTTP_PORT:-8091}:80", "${HTTPS_PORT:-8454}:443"]
+    networks: [inside, outside]
+    volumes: [caddy:/data]
+    depends_on: [service]
+    restart: unless-stopped
+networks:
+  inside: { internal: true }
+  outside:
+volumes:
+  caddy:

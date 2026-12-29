@@ -1,0 +1,12 @@
+Editable
+Copyright 2026 The Editable authors
+
+A Docker image of the service contains models that are not part of this repository:
+- docling-layout-heron, Apache License 2.0, https://huggingface.co/docling-project/docling-layout-heron
+- docling-models (TableFormer), CDLA-Permissive-2.0, https://huggingface.co/docling-project/docling-models
+- PP-OCRv6, which comes with RapidOCR, Apache License 2.0, https://github.com/RapidAI/RapidOCR
+
+The service installs, and does not change, packages that contain libraries under the LGPL:
+Shapely (GEOS) and opencv-python-headless (FFmpeg).
+
+The website uses the typeface Schibsted Grotesk, SIL Open Font License 1.1, https://github.com/schibsted/schibsted-grotesk

@@ -1,0 +1,6 @@
+{
+  "files": { "includes": ["**", "!.next", "!out", "!next-env.d.ts", "!public", "!test-results", "!playwright-report"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "linter": { "rules": { "suspicious": { "noConsole": "error" } } }
+}

@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+/* A desk with a sheet of paper on it, ink, and one text marker. The marker only shows what is chosen or can be changed. */
+@theme inline {
+  --color-desk: var(--desk);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-line: var(--line);
+  --color-marker: var(--marker);
+  --color-on-marker: #14213d;
+  --color-alarm: var(--alarm);
+  --font-sans: var(--font-text), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+  --desk: #d5dee6;
+  --sheet: #ffffff;
+  --ink: #14213d;
+  --quiet: #465672;
+  --line: #a3b2c2;
+  --marker: #ffdd4a;
+  --alarm: #a11d17;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #18202e;
+    --sheet: #243044;
+    --ink: #eef2f7;
+    --quiet: #b3c0d1;
+    --line: #52627b;
+    --marker: #ffdd4a;
+    --alarm: #ffb1a8;
+  }
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-desk font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-ink;
+  }
+  ::selection {
+    background: var(--marker);
+    color: #14213d;
+  }
+  input[type="text"],
+  select {
+    @apply h-11 rounded-sm border border-line bg-sheet px-3;
+  }
+  input[type="checkbox"] {
+    @apply size-5;
+    accent-color: var(--ink);
+  }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-sm border border-line bg-sheet px-4 py-2 font-semibold hover:border-ink disabled:cursor-default disabled:opacity-45 disabled:hover:border-line;
+  }
+  .button-main {
+    @apply border-ink bg-ink text-sheet hover:opacity-90;
+  }
+  .marked {
+    background: linear-gradient(transparent 12%, var(--marker) 12% 88%, transparent 88%);
+    color: #14213d;
+    box-decoration-break: clone;
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.06em;
+  height: 0.85em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .caret::after {
+    /* Five times, to draw attention; then it stays. */
+    animation: caret 1.1s steps(1) 5;
+  }
+}

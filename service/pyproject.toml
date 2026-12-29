@@ -1,0 +1,67 @@
+[project]
+name = "editable-pdf"
+version = "0.1.0"
+description = "Turns a PDF into files that people can edit"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "docling>=2.159.2",
+    "fastapi",
+    "numpy",
+    "onnxruntime",
+    "opencv-python-headless",
+    "openpyxl",
+    "pillow",
+    "pydantic-settings",
+    "pypdfium2",
+    "python-docx>=1.2.0",
+    "python-multipart",
+    "torch",
+    "torchvision",
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = [
+    "httpx",
+    "mypy",
+    "pip-licenses",
+    "pytest",
+    "reportlab",
+    "ruff",
+]
+
+[build-system]
+requires = ["uv_build"]
+build-backend = "uv_build"
+
+# The version for processors only: the usual one for Linux brings gigabytes for graphics cards.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[tool.ruff]
+line-length = 120
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+"scripts/*" = ["S311"]
+"scripts/make_samples.py" = ["S311", "E501"]
+
+[tool.mypy]
+strict = true
+packages = ["editable_pdf"]
+[[tool.mypy.overrides]]
+module = ["docling.*", "docling_core.*", "pypdfium2.*", "openpyxl.*", "cv2.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["models: needs the models, and takes a minute"]
